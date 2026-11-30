@@ -31,6 +31,8 @@ p360:
     base-url: ${REPORT_BASE_URL:http://localhost:8085}
   mqadmin:
     base-url: ${MQADMIN_BASE_URL:http://localhost:8086}
+  kafkaadmin:
+    base-url: ${KAFKAADMIN_BASE_URL:http://localhost:8087}
   notify:
     base-url: ${NOTIFY_BASE_URL:http://localhost:8083}
 
