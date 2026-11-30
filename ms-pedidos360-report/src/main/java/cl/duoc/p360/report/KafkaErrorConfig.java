@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.report;
+package cl.duoc.p360.report;
 
 import org.apache.kafka.common.TopicPartition;
 import org.slf4j.Logger;

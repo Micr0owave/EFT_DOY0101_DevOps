@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.kafkaadmin.dto;
+package cl.duoc.p360.kafkaadmin.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

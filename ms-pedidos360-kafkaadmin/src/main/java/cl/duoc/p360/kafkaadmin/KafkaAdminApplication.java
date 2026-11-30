@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.kafkaadmin;
+package cl.duoc.p360.kafkaadmin;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

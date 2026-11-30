@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.kafkaadmin.config;
+package cl.duoc.p360.kafkaadmin.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

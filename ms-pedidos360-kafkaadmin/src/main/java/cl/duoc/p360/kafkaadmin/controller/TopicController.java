@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.kafkaadmin.controller;
+package cl.duoc.p360.kafkaadmin.controller;
 
 import cl.duoc.p360.kafkaadmin.dto.*;
 import cl.duoc.p360.kafkaadmin.service.KafkaAdminService;

@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.kafkaadmin.exception;
+package cl.duoc.p360.kafkaadmin.exception;
 
 import java.util.Map;
 import org.springframework.http.HttpStatus;

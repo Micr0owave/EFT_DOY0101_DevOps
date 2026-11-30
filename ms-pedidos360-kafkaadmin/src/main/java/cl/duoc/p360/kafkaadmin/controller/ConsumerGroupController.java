@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.kafkaadmin.controller;
+package cl.duoc.p360.kafkaadmin.controller;
 
 import cl.duoc.p360.kafkaadmin.dto.ConsumerGroupDetail;
 import cl.duoc.p360.kafkaadmin.dto.ConsumerGroupResponse;

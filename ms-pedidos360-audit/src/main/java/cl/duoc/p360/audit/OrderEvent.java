@@ -1,4 +1,4 @@
-﻿package cl.duoc.p360.audit;
+package cl.duoc.p360.audit;
 
 import java.util.Map;
 
