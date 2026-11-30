@@ -11,6 +11,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -73,25 +76,27 @@ class AuditConsumer {
     AuditConsumer(AuditRepository repo) { this.repo = repo; }
 
     @KafkaListener(topics = "audit.timeline", groupId = "p360-audit")
-    public void onEvent(Map<String, Object> envelope) throws Exception {
-        AuditEvent e = new AuditEvent();
-        e.setEventId(str(envelope.get("eventId")));
-        e.setType(str(envelope.get("type")));
-        e.setCorrelationId(str(envelope.get("correlationId")));
-        e.setActor(str(envelope.get("actor")));
-        e.setOccurredAt(parse(str(envelope.get("timestamp"))));
-        Object payload = envelope.get("payload");
-        if (payload instanceof Map<?, ?> p) {
-            e.setEntityId(str(p.get("orderId")));
+    public void onEvent(@Payload OrderEvent envelope,
+                        @Header(KafkaHeaders.RECEIVED_KEY) String key,
+                        @Header(KafkaHeaders.OFFSET) long offset) throws Exception {
+        if (envelope == null || envelope.type() == null || envelope.eventId() == null) {
+            throw new IllegalArgumentException("Evento invalido: type/eventId requeridos");
         }
+        Map<String, Object> payload = envelope.payload() == null ? Map.of() : envelope.payload();
+        AuditEvent e = new AuditEvent();
+        e.setEventId(envelope.eventId());
+        e.setType(envelope.type());
+        e.setCorrelationId(envelope.correlationId());
+        e.setActor(envelope.actor() == null ? "system" : envelope.actor());
+        e.setOccurredAt(parse(envelope.timestamp()));
+        e.setEntityId(payload.get("orderId") == null ? key : String.valueOf(payload.get("orderId")));
         e.setPayloadJson(mapper.writeValueAsString(payload));
         repo.save(e);
-        log.info("[AUDIT] {} sobre {}", e.getType(), e.getEntityId());
+        log.info("[AUDIT] key={} offset={} type={} entity={}", key, offset, e.getType(), e.getEntityId());
     }
 
-    private String str(Object o) { return o == null ? null : o.toString(); }
     private Instant parse(String s) {
-        try { return s == null ? Instant.now() : Instant.parse(s); }
+        try { return s == null || s.isBlank() ? Instant.now() : Instant.parse(s); }
         catch (Exception ex) { return Instant.now(); }
     }
 }

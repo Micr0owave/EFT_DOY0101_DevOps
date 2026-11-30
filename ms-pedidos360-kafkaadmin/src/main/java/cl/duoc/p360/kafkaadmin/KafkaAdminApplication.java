@@ -1,0 +1,11 @@
+﻿package cl.duoc.p360.kafkaadmin;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class KafkaAdminApplication {
+    public static void main(String[] args) { SpringApplication.run(KafkaAdminApplication.class, args); }
+}

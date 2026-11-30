@@ -11,6 +11,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -69,27 +72,29 @@ class OrdersEventsConsumer {
     OrdersEventsConsumer(ProjectionRepository repo) { this.repo = repo; }
 
     @KafkaListener(topics = "orders.events", groupId = "p360-report")
-    @SuppressWarnings("unchecked")
-    public void onEvent(Map<String, Object> envelope) throws Exception {
-        Object raw = envelope.get("payload");
-        if (!(raw instanceof Map)) return;
-        Map<String, Object> p = (Map<String, Object>) raw;
+    public void onEvent(@Payload OrderEvent envelope,
+                        @Header(KafkaHeaders.RECEIVED_KEY) String key,
+                        @Header(KafkaHeaders.OFFSET) long offset) throws Exception {
+        if (envelope == null || envelope.type() == null) throw new IllegalArgumentException("Evento invalido: type requerido");
+        Map<String, Object> p = envelope.payload() == null ? Map.of() : envelope.payload();
+        Object rawId = p.get("orderId");
+        String orderId = rawId == null ? key : String.valueOf(rawId);
+        if (orderId == null || orderId.isBlank()) throw new IllegalArgumentException("Evento invalido: orderId requerido");
 
-        String orderId = String.valueOf(p.get("orderId"));
         OrderProjection proj = repo.findById(orderId).orElseGet(OrderProjection::new);
         proj.setOrderId(orderId);
-        proj.setStatus(String.valueOf(p.get("status")));
+        proj.setStatus(p.get("status") == null ? "DESCONOCIDO" : String.valueOf(p.get("status")));
         proj.setTotal(p.get("total") == null ? 0L : Long.parseLong(p.get("total").toString()));
         proj.setCreatedAt(parse(p.get("createdAt")));
         proj.setDeliveredAt(parse(p.get("deliveredAt")));
         proj.setItemsJson(mapper.writeValueAsString(p.get("items")));
         repo.save(proj);
-        log.info("[REPORT] proyeccion actualizada {} -> {}", orderId, proj.getStatus());
+        log.info("[REPORT] key={} offset={} type={} order={} status={}", key, offset, envelope.type(), orderId, proj.getStatus());
     }
 
     private Instant parse(Object o) {
-        if (o == null || "null".equals(o.toString())) return null;
-        try { return Instant.parse(o.toString()); } catch (Exception e) { return null; }
+        if (o == null || "null".equals(String.valueOf(o))) return null;
+        try { return Instant.parse(String.valueOf(o)); } catch (Exception e) { return null; }
     }
 }
 
