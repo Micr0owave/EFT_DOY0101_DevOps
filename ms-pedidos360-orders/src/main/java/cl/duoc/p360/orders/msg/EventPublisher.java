@@ -3,6 +3,8 @@ package cl.duoc.p360.orders.msg;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,8 +27,19 @@ public class EventPublisher {
     }
 
     public void publishOrderEvent(String orderId, EventEnvelope envelope) {
-        kafka.send(TOPIC_ORDERS, orderId, envelope);
-        kafka.send(TOPIC_AUDIT, orderId, envelope);
-        log.info("[Kafka] topic={} key={} type={}", TOPIC_ORDERS, orderId, envelope.type());
+        publishTo(TOPIC_ORDERS, orderId, envelope);
+        publishTo(TOPIC_AUDIT, orderId, envelope);
+    }
+    private void publishTo(String topic, String key, EventEnvelope envelope) {
+        try {
+            CompletableFuture<SendResult<String, Object>> f = kafka.send(topic, key, envelope);
+            f.whenComplete((res, ex) -> {
+                if (ex != null) log.error("[Kafka] fallo enviando topic={} key={} type={}", topic, key, envelope.type(), ex);
+                else log.info("[Kafka] ok topic={} key={} type={} offset={}", topic, key, envelope.type(),
+                        res.getRecordMetadata().offset());
+            });
+        } catch (Exception ex) {
+            log.error("[Kafka] error inmediato topic={} key={} type={}", topic, key, envelope.type(), ex);
+        }
     }
 }
