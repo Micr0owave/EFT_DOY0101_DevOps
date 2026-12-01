@@ -10,74 +10,44 @@ import { environment } from '../../environments/environment';
   imports: [CommonModule],
   template: `
     <div class="pantalla">
+      <div class="bg"></div>
       <section class="acceso">
-        <p class="marca">Pedidos360</p>
-        <h1>La cocina, el reparto y la caja en un solo tablero.</h1>
-        <p class="bajada">
-          Ingresa con tu cuenta corporativa. Tu rol define qué pedidos ves y qué
-          movimientos puedes hacer sobre ellos.
-        </p>
-        <button type="button" class="btn entrar" (click)="login()">
-          <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true" style="margin-right:.5rem">
-            <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
-            <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
-            <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
-            <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
-          </svg>
-          Iniciar sesión con Microsoft
+        <div class="brand"><div class="logo">P</div><div><strong>Pedidos360</strong><span>Gestión operativa</span></div></div>
+        <h1>Bienvenido de nuevo</h1>
+        <p class="bajada">Accede a la consola para gestionar pedidos, catálogo, auditoría y reportes.</p>
+        <button type="button" class="btn btn-login" (click)="login()">
+          <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+          Continuar con Microsoft
         </button>
-        <p class="hint">Autenticación gestionada por Microsoft Entra ID.</p>
+        <div class="info">
+          <div><b>Seguro</b><span>Autenticación corporativa con Entra ID</span></div>
+          <div><b>Roles</b><span>Acceso según perfil asignado</span></div>
+        </div>
+        <p class="foot">Uso interno · Pedidos360 DSY1107</p>
       </section>
-
-      <aside class="riel" aria-hidden="true">
-        <p class="titulo-riel">Ciclo de vida de un pedido</p>
-        <ol>
-          <li *ngFor="let e of etapas" [attr.data-s]="e.id">
-            <span class="punto"></span>
-            <span class="nombre">{{ e.nombre }}</span>
-            <span class="nota">{{ e.nota }}</span>
-          </li>
-        </ol>
-      </aside>
     </div>
   `,
   styles: [`
-    .pantalla { display: grid; grid-template-columns: 1fr 20rem; min-height: 100vh; }
-    .acceso { padding: clamp(2rem, 8vh, 6rem) clamp(1.5rem, 6vw, 5rem); align-self: center; }
-    .marca { font-family: var(--display); font-weight: 800; font-size: .9rem;
-      color: var(--signal); margin-bottom: 1.5rem; }
-    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); max-width: 16ch; margin-bottom: 1rem; }
-    .bajada { max-width: 42ch; color: var(--ink-soft); margin-bottom: 1.75rem; }
-    .entrar { padding: .7rem 1.4rem; }
-    .hint { margin-top: 1rem; }
-
-    .riel { background: var(--ink); color: #c3cdd9; padding: 3rem 1.75rem; }
-    .titulo-riel { font-size: .8rem; color: #8d9cae; margin-bottom: 1.5rem; }
-    .riel ol { list-style: none; margin: 0; padding: 0; }
-    .riel li { position: relative; padding: 0 0 1.5rem 1.6rem; border-left: 2px solid #2a3441; }
-    .riel li:last-child { border-left-color: transparent; padding-bottom: 0; }
-    .punto { position: absolute; left: -5px; top: .4rem; width: 8px; height: 8px;
-      border-radius: 50%; background: #2a3441; }
-    li[data-s="ENTREGADO"] .punto { background: #2f9c76; }
-    li[data-s="ACEPTADO"] .punto, li[data-s="EN_PREPARACION"] .punto,
-    li[data-s="DESPACHADO"] .punto { background: var(--signal); }
-    .nombre { display: block; color: #fff; font-size: .9rem; font-weight: 500; }
-    .nota { display: block; font-size: .78rem; color: #8d9cae; }
-
-    @media (max-width: 800px) { .pantalla { grid-template-columns: 1fr; } .riel { display: none; } }
+    .pantalla { min-height: 100vh; display: grid; place-items: center; padding: 2rem; background: linear-gradient(180deg,#f8fafc 0%,#eef4ff 100%); position: relative; overflow: hidden; }
+    .bg { position: absolute; inset: auto -10% -30% auto; width: 520px; height: 520px; background: radial-gradient(circle, rgba(37,99,235,.12), transparent 68%); pointer-events: none; }
+    .acceso { width: min(100%, 460px); background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid rgba(229,231,235,.8); border-radius: 20px; padding: 2.5rem; box-shadow: var(--shadow-lg); position: relative; }
+    .brand { display: flex; gap: .75rem; align-items: center; margin-bottom: 2rem; }
+    .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff; display: grid; place-items: center; font-weight: 700; box-shadow: 0 8px 20px rgba(37,99,235,.25); }
+    .brand strong { display: block; font-size: 1.05rem; color: #0f172a; letter-spacing: -.02em; }
+    .brand span { font-size: .8rem; color: var(--muted); }
+    h1 { font-size: 1.875rem; margin-bottom: .5rem; letter-spacing: -.03em; }
+    .bajada { color: var(--muted); margin-bottom: 1.75rem; line-height: 1.65; font-size: .95rem; }
+    .btn-login { width: 100%; padding: .8rem 1rem; font-size: .95rem; justify-content: center; }
+    .info { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-soft); }
+    .info div { background: #f8fafc; border: 1px solid #edf2f7; border-radius: 10px; padding: .875rem; }
+    .info b { display: block; font-size: .8125rem; color: #0f172a; margin-bottom: .15rem; }
+    .info span { display: block; font-size: .75rem; color: var(--muted); line-height: 1.45; }
+    .foot { margin-top: 1.5rem; text-align: center; font-size: .75rem; color: #94a3b8; }
   `]
 })
 export class LoginComponent {
   private msal = inject(MsalService);
   private router = inject(Router);
-
-  etapas = [
-    { id: 'CREADO',         nombre: 'Creado',         nota: 'El cliente confirma su compra' },
-    { id: 'ACEPTADO',       nombre: 'Aceptado',       nota: 'Se descuenta el stock' },
-    { id: 'EN_PREPARACION', nombre: 'En preparación', nota: 'La cocina recibe el ticket' },
-    { id: 'DESPACHADO',     nombre: 'Despachado',     nota: 'Sale a reparto' },
-    { id: 'ENTREGADO',      nombre: 'Entregado',      nota: 'Cierra el lead time' }
-  ];
 
   constructor() {
     if (this.msal.instance.getAllAccounts().length > 0) {

@@ -10,36 +10,53 @@ import { currentRoles } from '../core/role.guard';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <h1>{{ saludo() }}</h1>
-    <p class="hint">{{ contexto() }}</p>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Resumen</p>
+        <h1>{{ saludo() }}</h1>
+        <p class="hint">{{ contexto() }}</p>
+      </div>
+      <a routerLink="/orders" class="btn">Ver pedidos</a>
+    </div>
 
     <div class="metrics">
-      <div class="metric"><b>{{ orders().length }}</b><span>pedidos visibles</span></div>
-      <div class="metric"><b>{{ enCurso() }}</b><span>en curso</span></div>
-      <div class="metric"><b>{{ entregados() }}</b><span>entregados</span></div>
-      <div class="metric"><b>{{ ventas() | number }}</b><span>total acumulado</span></div>
+      <div class="metric"><span class="m-label">Pedidos visibles</span><b>{{ orders().length }}</b><small>Total en tu alcance</small></div>
+      <div class="metric"><span class="m-label">En curso</span><b>{{ enCurso() }}</b><small>Requieren seguimiento</small></div>
+      <div class="metric"><span class="m-label">Entregados</span><b>{{ entregados() }}</b><small>Completados</small></div>
+      <div class="metric"><span class="m-label">Total acumulado</span><b>$ {{ ventas() | number }}</b><small>Valor de pedidos visibles</small></div>
     </div>
 
     <section class="panel">
-      <h2>Actividad reciente</h2>
-      <p class="empty" *ngIf="cargando()">Cargando…</p>
-      <p class="empty" *ngIf="!cargando() && orders().length === 0">
-        Sin pedidos todavía. <a routerLink="/orders">Crear el primero</a>.
-      </p>
+      <div class="panel-head"><div><h2>Actividad reciente</h2><p>Últimos pedidos registrados en el sistema.</p></div></div>
+      <p class="empty" *ngIf="cargando()">Cargando información…</p>
+      <p class="empty" *ngIf="!cargando() && orders().length === 0">Sin pedidos todavía. <a routerLink="/orders">Crear el primero</a>.</p>
       <table *ngIf="orders().length">
-        <thead><tr><th>Pedido</th><th>Estado</th><th>Total</th><th>Creado</th></tr></thead>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Total</th><th>Fecha</th></tr></thead>
         <tbody>
           <tr *ngFor="let o of recientes()">
-            <td class="mono">{{ o.id.slice(0, 8) }}</td>
+            <td class="mono id">#{{ o.id.slice(0, 8) }}</td>
+            <td>{{ o.customerEmail || o.customerId || '—' }}</td>
             <td><span class="status" [attr.data-s]="o.status">{{ o.status }}</span></td>
-            <td class="mono">{{ o.total | number }}</td>
-            <td class="hint">{{ o.createdAt | date:'dd MMM, HH:mm' }}</td>
+            <td class="mono">$ {{ o.total | number }}</td>
+            <td>{{ o.createdAt | date:'dd MMM yyyy, HH:mm' }}</td>
           </tr>
         </tbody>
       </table>
     </section>
   `,
-  styles: [`.metrics { margin-bottom: 1.5rem; }`]
+  styles: [`
+    .page-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; margin-bottom: .25rem; }
+    .eyebrow { font-size: .75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .35rem; }
+    .hint { margin-bottom: 1.5rem; }
+    .m-label { display: block; font-size: .8125rem; color: var(--muted); font-weight: 500; margin-bottom: .5rem; }
+    .metric b { margin-bottom: .35rem; font-size: 1.7rem; }
+    .metric small { font-size: .75rem; color: #94a3b8; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .panel-head p { font-size: .85rem; color: var(--muted); margin-top: .2rem; }
+    .panel-head h2 { margin: 0; }
+    .id { font-weight: 500; color: #0f172a; }
+    @media (max-width: 700px) { .page-head { flex-direction: column; } }
+  `]
 })
 export class DashboardComponent implements OnInit {
   private api = inject(ApiService);

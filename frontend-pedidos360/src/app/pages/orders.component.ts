@@ -8,78 +8,47 @@ import { ApiService, Order, OrderStatus, Product } from '../core/api.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <h1>Pedidos</h1>
-    <p class="hint">
-      Cada movimiento se valida contra la máquina de estados en el servidor.
-      Los destinos bloqueados aparecen tachados y se pueden intentar igual, para demostrar el rechazo.
-    </p>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Operación</p>
+        <h1>Pedidos</h1>
+        <p class="hint">Gestiona pedidos y transiciones de estado. Las transiciones inválidas son rechazadas por el servidor.</p>
+      </div>
+    </div>
 
     <div class="alert alert-error" *ngIf="error()">{{ error() }}</div>
     <div class="alert alert-ok" *ngIf="ok()">{{ ok() }}</div>
 
     <section class="panel">
-      <h2>Nuevo pedido</h2>
+      <div class="panel-head"><div><h2>Crear pedido</h2><p>Registra un nuevo pedido para seguimiento.</p></div></div>
       <div class="form">
-        <label class="field">
-          <span>Producto</span>
+        <label class="field"><span>Producto</span>
           <select [(ngModel)]="productId" name="productId">
-            <option *ngFor="let p of products()" [value]="p.id">
-              {{ p.name }} — {{ p.price | number }} ({{ p.stock }} en stock)
-            </option>
+            <option *ngFor="let p of products()" [value]="p.id">{{ p.name }} — $ {{ p.price | number }} ({{ p.stock }} disp.)</option>
           </select>
         </label>
-        <label class="field">
-          <span>Cantidad</span>
-          <input type="number" min="1" [(ngModel)]="quantity" name="quantity" style="width:6rem">
-        </label>
-        <label class="field">
-          <span>Correo del cliente</span>
-          <input type="email" [(ngModel)]="customerEmail" name="customerEmail" placeholder="cliente@duocuc.cl">
-        </label>
-        <button type="button" class="btn" (click)="create()" [disabled]="creando() || !emailValido()">
-          {{ creando() ? 'Creando…' : 'Crear pedido' }}
-        </button>
-        <span class="hint" *ngIf="customerEmail && !emailValido()" style="color:var(--clay)">
-          Correo inválido
-        </span>
+        <label class="field" style="max-width:130px"><span>Cantidad</span><input type="number" [(ngModel)]="quantity" name="quantity" min="1"></label>
+        <label class="field"><span>Correo cliente (opcional)</span><input type="email" [(ngModel)]="customerEmail" name="customerEmail" placeholder="cliente@dominio.com"></label>
+        <button type="button" class="btn" (click)="crear()" [disabled]="creando() || !emailValido()">{{ creando() ? 'Creando…' : 'Crear pedido' }}</button>
       </div>
+      <p class="alert alert-error" *ngIf="customerEmail && !emailValido()" style="margin:.75rem 0 0">El correo no tiene un formato válido.</p>
     </section>
 
     <section class="panel">
-      <h2>En curso <span class="cuenta">{{ orders().length }}</span></h2>
-
-      <p class="empty" *ngIf="!cargando() && orders().length === 0">
-        Todavía no hay pedidos. Crea el primero con el formulario de arriba.
-      </p>
+      <div class="panel-head"><div><h2>Listado de pedidos</h2><p>{{ orders().length }} pedidos visibles.</p></div></div>
       <p class="empty" *ngIf="cargando()">Cargando pedidos…</p>
-
+      <p class="empty" *ngIf="!cargando() && orders().length === 0">Aún no hay pedidos registrados.</p>
       <table *ngIf="orders().length">
-        <thead>
-          <tr>
-            <th>Pedido</th><th>Estado</th><th>Total</th><th>Movimientos posibles</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Pedido</th><th>Estado</th><th>Total</th><th>Cambiar estado</th></tr></thead>
         <tbody>
           <tr *ngFor="let o of orders()">
-            <td>
-              <span class="mono">{{ o.id.slice(0, 8) }}</span>
-              <span class="sub">{{ o.customerEmail || '—' }}</span>
-            </td>
+            <td><div class="id mono">#{{ o.id.slice(0, 8) }}</div><div class="sub">{{ o.createdAt | date:'dd MMM yyyy, HH:mm' }}</div></td>
             <td><span class="status" [attr.data-s]="o.status">{{ label(o.status) }}</span></td>
-            <td class="mono">{{ o.total | number }}</td>
+            <td class="mono">$ {{ o.total | number }}</td>
             <td>
-              <div class="pasos">
-                <button *ngFor="let s of todos"
-                        type="button"
-                        class="paso"
-                        [class.bloqueado]="!permite(o.status, s)"
-                        [disabled]="s === o.status || terminal(o.status)"
-                        (click)="mover(o, s)"
-                        [attr.title]="permite(o.status, s)
-                          ? 'Movimiento permitido'
-                          : 'Bloqueado por la máquina de estados — al pulsarlo el servidor responde 409'">
-                  {{ label(s) }}
-                </button>
+              <span class="hint inline" *ngIf="terminal(o.status)">Estado final</span>
+              <div class="pasos" *ngIf="!terminal(o.status)">
+                <button type="button" class="paso" *ngFor="let s of todos" [disabled]="s === o.status" [class.bloqueado]="s !== o.status && !permite(o.status, s)" (click)="cambiar(o, s)">{{ label(s) }}</button>
               </div>
             </td>
           </tr>
@@ -88,19 +57,15 @@ import { ApiService, Order, OrderStatus, Product } from '../core/api.service';
     </section>
   `,
   styles: [`
-    .form { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
-    .cuenta { font-family: var(--body); font-size: .8rem; font-weight: 500;
-      color: var(--muted); margin-left: .4rem; }
-    .sub { display: block; font-size: .78rem; color: var(--muted); }
-    .pasos { display: flex; gap: .3rem; flex-wrap: wrap; }
-    .paso {
-      padding: .25rem .55rem; font-size: .78rem; border-radius: 3px;
-      border: 1px solid var(--line); background: var(--surface); cursor: pointer;
-    }
-    .paso:hover:not(:disabled) { border-color: var(--ink); }
-    .paso:disabled { opacity: .25; cursor: not-allowed; }
-    .paso.bloqueado { text-decoration: line-through; color: var(--clay);
-      border-style: dashed; border-color: #e0b6ae; }
+    .page-head { margin-bottom: .25rem; } .eyebrow { font-size:.75rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem; }
+    .panel-head { margin-bottom: 1rem; } .panel-head p { font-size: .85rem; color: var(--muted); margin-top: .2rem; }
+    .id { font-weight: 500; color: #0f172a; } .sub { font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+    .hint.inline { margin:0; font-size: .8125rem; }
+    .pasos { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .paso { padding: .3rem .6rem; font-size: .75rem; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink-soft); font-weight: 500; }
+    .paso:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; color: var(--ink); }
+    .paso:disabled { opacity: .4; cursor: not-allowed; }
+    .paso.bloqueado { color: #94a3b8; border-style: dashed; background: #fcfcfd; }
   `]
 })
 export class OrdersComponent implements OnInit {
@@ -162,7 +127,7 @@ export class OrdersComponent implements OnInit {
     });
   }
 
-  create(): void {
+  crear(): void {
     this.error.set(''); this.ok.set(''); this.creando.set(true);
     const precio = this.products().find(p => p.id === this.productId)?.price ?? 0;
     this.api.createOrder({
@@ -178,7 +143,7 @@ export class OrdersComponent implements OnInit {
     });
   }
 
-  mover(o: Order, destino: OrderStatus): void {
+  cambiar(o: Order, destino: OrderStatus): void {
     this.error.set(''); this.ok.set('');
     this.api.changeStatus(o.id, destino).subscribe({
       next: () => { this.ok.set(`Pedido ${o.id.slice(0, 8)} movido a ${this.label(destino)}.`); this.load(); },
