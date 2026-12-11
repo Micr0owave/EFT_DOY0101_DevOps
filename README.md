@@ -3,9 +3,11 @@
 [![CI](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/ci.yml/badge.svg)](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/ci.yml)
 [![CD](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/cd.yml/badge.svg)](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/cd.yml)
 
-Repositorio de la Evaluacion Final Transversal (DOY0101). Contiene una app demo minima (microservicio Spring Boot + frontend nginx) y toda la evidencia de automatizacion DevOps solicitada en la pauta: control de versiones, CI/CD, contenedores, analisis de seguridad, despliegue en Kubernetes con Istio y observabilidad con CloudWatch.
+Repositorio para la Evaluacion Final Transversal de DOY0101 (Ingenieria DevOps).
 
-> Nota: `eft-demo-service` y `eft-demo-frontend` son artefactos tecnicos minimos para ejecutar el pipeline y el despliegue. No corresponden a proyectos de otras asignaturas.
+Incluye una app demo chica (un microservicio Spring Boot + un frontend nginx) solo para poder ejecutar el pipeline y mostrar el despliegue. Sobre eso armé lo pedido en la pauta: Git Flow, CI/CD, contenedores, analisis de seguridad, Kubernetes + Istio y observabilidad (Prometheus/Grafana/Kiali y manifiestos CloudWatch).
+
+> Nota: `eft-demo-service` y `eft-demo-frontend` son solo la app de prueba para la entrega DevOps. No corresponden a proyectos de otras asignaturas.
 
 ## Arquitectura
 
@@ -49,7 +51,7 @@ eft-demo-service/       Microservicio demo (Spring Boot)
 eft-demo-frontend/      Frontend demo (nginx estatico)
 ```
 
-## Inicio rapido local
+## Como probar local
 
 ```bash
 # Tests del servicio
@@ -76,15 +78,15 @@ bash scripts/smoke-test.sh
 
 ## CI/CD (resumen)
 
-- **CI** (`push` a develop/feature/hotfix, `pull_request` a main/develop): compila y ejecuta tests JUnit + JaCoCo, escanea secretos (Gitleaks) y vulnerabilidades (Trivy fs/config), valida manifiestos Kubernetes (kubeconform) y construye imagenes Docker.
+- **CI** (`push` a develop/feature/hotfix, `pull_request` a main/develop): compila y corre tests JUnit + JaCoCo, revisa secretos (Gitleaks) y vulnerabilidades (Trivy fs/config), valida manifiestos Kubernetes (kubeconform) y construye las imagenes Docker.
 - **CD** (`push` a main, manual): publica imagenes en GHCR con tag `sha` y `latest`, despliega en kind con Istio (entorno `production` con aprobacion), ejecuta smoke test y sube logs.
-- SonarQube se ejecuta solo si `SONAR_TOKEN` esta configurado.
+- SonarQube queda opcional: corre solo si existe `SONAR_TOKEN`.
 
 ## Mapeo pauta (resumen)
 
-| IE | Evidencia |
+| IE | Donde se ve |
 |---|---|
-| IE1-IE3 | `docs/branching.md`, ramas main/develop/feature/hotfix/release, PRs y tags |
+| IE1-IE3 | `docs/branching.md`, ramas main/develop/feature/hotfix/release, PRs y tag |
 | IE4 | `.github/workflows/ci.yml`, `cd.yml` |
 | IE5 | `CONTRIBUTING.md`, `docs/branching.md`, `docs/uso-ia.md` |
 | IE6 | `eft-demo-service/Dockerfile`, `eft-demo-frontend/Dockerfile`, `docs/containers.md` |
@@ -96,7 +98,7 @@ bash scripts/smoke-test.sh
 | IE12 | `deploy/observability/grafana/`, `deploy/aws/cloudwatch/` |
 | IE13 | `.github/CODEOWNERS`, PR template, rulesets/branch protection, `scripts/audit.sh` |
 
-Detalles: `docs/pauta.md`.
+Detalle completo: `docs/pauta.md`.
 
 ## Documentacion
 
@@ -112,5 +114,4 @@ Detalles: `docs/pauta.md`.
 
 ## Nota sobre evidencias
 
-El entorno AWS Academy Learner Lab puede no estar disponible en todo momento. Los manifiestos de CloudWatch/EKS quedan versionados y listos para ejecutar; cuando no hay sesion AWS activa se documenta como "pendiente de ejecucion" sin inventar capturas. La EP3 (`https://github.com/Micr0owave/EP3_DOY0101_Observabilidad`) se referencia como antecedente real de observabilidad en EKS/CloudWatch.
-
+El Learner Lab de AWS no siempre está disponible. Dejé los manifiestos de CloudWatch/EKS listos en el repo; cuando no hubo sesión AWS activa no inventé capturas y lo marqué como pendiente de ejecución. Como antecedente real de observabilidad en EKS/CloudWatch (misma asignatura) está la EP3: https://github.com/Micr0owave/EP3_DOY0101_Observabilidad.
