@@ -59,5 +59,6 @@ CloudWatch queda pendiente mientras la sesión del Learner Lab no tenga
 credenciales válidas; no se adjuntan capturas ni resultados inventados.
 
 Guía completa de consultas, diagnóstico y mapeo de indicadores:
-[docs/observability.md](../../docs/observability.md).
+el README del repo y los manifiestos de esta carpeta.
+
 

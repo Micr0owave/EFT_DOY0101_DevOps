@@ -16,7 +16,7 @@ Versión del EFT DevOps DOY0101: ciclo de vida completo sobre EFT Demo.
 - Manifiestos Kubernetes en `deploy/k8s/`: namespace, ConfigMap/Secret de ejemplo, Deployments, Services, probes, recursos, HPA, PDB y NetworkPolicy.
 - Overlays `kind` y `eks`; configuración de clúster EKS en `deploy/aws/eksctl-cluster.yaml`.
 - Istio en `deploy/istio/`: Gateway, VirtualService, DestinationRule, PeerAuthentication STRICT, AuthorizationPolicy y Telemetry.
-- Documentación: README, `CONTRIBUTING.md`, `docs/branching.md`, `docs/pauta.md`, guion y preguntas de presentación, índice de evidencias y declaración de uso de IA.
+- Documentación: README y CONTRIBUTING.md.
 - Scripts de apoyo: `scripts/build-images.sh`, `scripts/smoke-test.sh`, `scripts/audit.sh` y utilidades de CI.
 
 ### Changed
@@ -35,7 +35,7 @@ Versión del EFT DevOps DOY0101: ciclo de vida completo sobre EFT Demo.
 ### Documented
 
 - Flujo Git Flow, Conventional Commits, PR, revisión, tags y trazabilidad commit → imagen → despliegue.
-- Evidencia runtime de Kafka/DLT del 2026-11-30 en `docs/EP5-evidencia-runtime.md`.
+- (limpieza) se removieron documentos de entrega del repo.
 - Límites del Learner Lab y plan B de presentación.
 
 ### Known limitations
@@ -46,4 +46,5 @@ Versión del EFT DevOps DOY0101: ciclo de vida completo sobre EFT Demo.
 - El canary de Istio está preparado, no activo; solo existe `v1`.
 - La publicación de imágenes y el despliegue continuo dependen de registry/credenciales y de una corrida real de CD.
 - CloudWatch y los dashboards requieren un clúster activo; no se presentan capturas inexistentes.
+
 

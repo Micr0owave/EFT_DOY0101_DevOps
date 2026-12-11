@@ -45,7 +45,6 @@ deploy/k8s/             Manifiestos Kubernetes (base + overlays kind/eks)
 deploy/istio/           Gateway, VirtualService, DestinationRule, seguridad, telemetria
 deploy/observability/   Dashboards Grafana/Kiali/Prometheus
 deploy/aws/             CloudWatch + eksctl cluster
-docs/                   Documentacion tecnica y presentacion
 scripts/                Build, deploy, smoke test, auditoria
 eft-demo-service/       Microservicio demo (Spring Boot)
 eft-demo-frontend/      Frontend demo (nginx estatico)
@@ -98,9 +97,10 @@ bash scripts/smoke-test.sh
 | IE12 | `deploy/observability/grafana/`, `deploy/aws/cloudwatch/` |
 | IE13 | `.github/CODEOWNERS`, PR template, rulesets y `scripts/audit.sh` |
 
-Detalle completo: `docs/pauta.md`.
+El mapeo completo va en el informe de entrega.
 
 ## Nota sobre evidencias
 
 El Learner Lab de AWS no siempre está disponible. Dejé los manifiestos de CloudWatch/EKS listos en el repo; cuando no hubo sesión AWS activa no inventé capturas y lo marqué como pendiente de ejecución. Como antecedente real de observabilidad en EKS/CloudWatch (misma asignatura) está la EP3: https://github.com/Micr0owave/EP3_DOY0101_Observabilidad.
+
 

@@ -12,7 +12,7 @@ Este repositorio se evalúa por su trazabilidad. Un cambio sin rama, sin PR y si
 | `release/<x.y.z>` | Estabilización previa al tag |
 | `hotfix/<slug>` | Corrección urgente; nace de `main` |
 
-Nombres en minúsculas, con guiones, sin espacios ni acentos. Una rama = un objetivo. Se borra después del merge. Detalle en [docs/branching.md](docs/branching.md).
+Nombres en minúsculas, con guiones, sin espacios ni acentos. Una rama = un objetivo. Se borra después del merge.
 
 ## Commits
 
@@ -109,12 +109,13 @@ Un cambio está terminado cuando:
 
 1. Compila y los tests pasan.
 2. El PR tiene revisión aprobada y checks verdes.
-3. La documentación afectada está actualizada (README, `docs/` o `docs/pauta.md`).
+3. La documentación afectada está actualizada (README u otros archivos del repo).
 4. Hay evidencia real de la prueba o del despliegue, o se declara explícitamente qué quedó pendiente.
 5. No introduce secretos ni archivos generados.
 6. Si toca despliegue, existe rollback probado o documentado.
 
 ## Uso de IA
 
-Se permite como apoyo de scaffolding, redacción y revisión, con declaración en [docs/uso-ia.md](docs/uso-ia.md). El autor debe poder explicar y defender cada cambio; no se acepta código o documentación que no comprenda.
+Se permite como apoyo para guiar, ordenar, entender y redactar mejor. El autor debe poder explicar y defender cada cambio.
+
 
