@@ -12,7 +12,7 @@ Documentacion operativa del pipeline. No incluye capturas; la evidencia se obtie
 | SCA / vuln FS | `ci.yml` / `security` | Trivy filesystem `--severity CRITICAL --ignore-unfixed --exit-code 1`. | Falla ante CRITICAL. |
 | IaC / config scan | `ci.yml` / `security` | Trivy config (Dockerfiles/K8s) y `kubeconform` (si existe `deploy/k8s`). | Trivy config no bloquea (visibilidad); kubeconform bloquea si manifests invalidos. |
 | Build de imagen | `ci.yml` / `docker-build` | Matriz 9 servicios, Buildx + cache GHA. Sin push en PR. | Falla si no construye. |
-| Publish | `cd.yml` / `publish` | Push a GHCR `ghcr.io/micr0owate/eft-demo-<svc>:latest` y `:sha-<commit>`. Docker Hub opcional. | Solo en `main` (o dispatch). |
+| Publish | `cd.yml` / `publish` | Push a GHCR `ghcr.io/micr0owate/eft-demo-service|eft-demo-frontend:latest` y `:sha-<commit>`. Docker Hub opcional. | Solo en `main` (o dispatch). |
 | Deploy continuo | `cd.yml` / `deploy-kind` | kind + Istio demo (prometheus/kiali/grafana) + apply K8s/istio + rollout + smoke test. | Requiere environment `production` (reviewer). Falla si smoke test falla. |
 | Deploy EKS (opcional) | `cd.yml` / `deploy-eks` | `aws eks update-kubeconfig` + apply overlay eks. | Solo si `vars.ENABLE_EKS_DEPLOY=='true'` y secrets AWS presentes. |
 
@@ -73,4 +73,5 @@ docker build -t eft-demo-service:local -f eft-demo-service/Dockerfile eft-demo-s
 # smoke test (con kubectl apuntando al cluster)
 NAMESPACE=eft-demo bash scripts/smoke-test.sh
 ```
+
 
