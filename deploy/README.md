@@ -1,7 +1,6 @@
 ﻿# Despliegue Kubernetes / Istio — EFT Demo
 
-Guía operativa. Arquitectura y decisiones: [../docs/kubernetes.md](../docs/kubernetes.md)
-y [../docs/istio.md](../docs/istio.md).
+Guía operativa de despliegue (Kubernetes + Istio).
 
 ## Requisitos
 
@@ -104,4 +103,5 @@ scripts/cleanup.sh --eks --yes     # borra también EKS
 
 Muestra (sin borrar) los comandos para revisar balanceadores y log groups. No toca
 recursos de otros proyectos.
+
 

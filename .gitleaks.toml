@@ -14,6 +14,6 @@ regexes = [
   '''<api-client-id>''',
 ]
 paths = [
-  '''docs/.*''',
   '''deploy/.*\.example\.yaml''',
 ]
+

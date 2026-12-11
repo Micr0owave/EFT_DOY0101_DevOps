@@ -1,12 +1,12 @@
 ﻿#!/usr/bin/env bash
-# Auditoria local reproducible (no inventa resultados: todo se captura en docs/evidence/audit-report.txt)
+# Auditoria local reproducible (salida por consola; se puede redirigir a archivo)
 set -u -o pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-REPORT="docs/evidence/audit-report.txt"
-mkdir -p docs/evidence
+REPORT="audit-report.txt"
+true
 : > "$REPORT"
 
 log() { printf '%s\n' "$*" | tee -a "$REPORT"; }
@@ -102,4 +102,5 @@ else
 fi
 
 exit $overall
+
 
