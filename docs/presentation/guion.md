@@ -32,7 +32,7 @@ Regla: si un comando falla en vivo, no se improvisa una captura. Se explica qué
 **Mostrar:** `README.md`, sección Arquitectura, con el diagrama Mermaid.
 
 **Decir:**
-- EFT Demo resuelve pedidos, catálogo, notificaciones, auditoría y KPIs con microservicios Spring Boot y frontend Angular.
+- EFT Demo es una app minima (microservicio Spring Boot + frontend nginx) usada como objetivo del pipeline para demostrar el ciclo DevOps completo.
 - El frontend entra por el Istio Gateway al BFF; el BFF enruta a los servicios. RabbitMQ maneja comandos de notificación y Kafka los eventos de dominio.
 - El objetivo del EFT no es la funcionalidad de negocio, sino demostrar el ciclo DevOps: ramas, CI, imágenes, despliegue, malla y observabilidad.
 
@@ -138,4 +138,5 @@ kubectl get virtualservice -A
 2. Ensayar el plan B sin clúster al menos una vez.
 3. Verificar que cada archivo abierto existe en la ruta indicada.
 4. No memorizar el guion palabra por palabra; memorizar la secuencia y las tres cifras clave (9 imágenes, 3 gates, 7 bloques).
+
 

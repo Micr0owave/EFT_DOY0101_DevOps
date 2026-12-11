@@ -18,7 +18,7 @@ Servicios -> rabbitmq:5672 (+15672 management) y kafka:9092
 - Namespace `eft-demo`, con `istio-injection=enabled`.
 - 11 Deployments: 9 de aplicación (`bff`, `orders`, `catalog`, `notify`, `audit`,
   `report`, `mqadmin`, `kafkaadmin`, `frontend`) + `rabbitmq` y `kafka`.
-- Imágenes: `ghcr.io/micr0owate/eft-demo-<servicio>:1.0.0`. El overlay kind las sustituye
+- Imágenes: `ghcr.io/micr0owate/eft-demo-service:latest y ghcr.io/micr0owate/eft-demo-frontend:latest`. El overlay kind las sustituye
   por `eft/<servicio>:local` con el bloque `images:` de Kustomize.
 
 | Archivo | Contenido |
@@ -109,4 +109,5 @@ docker run --rm -v "$PWD:/repo" ghcr.io/yannh/kubeconform:latest \
 Mapeo con la pauta: **IE8** HPA/PDB/recursos/NetworkPolicy/securityContext,
 **IE10** Kustomize + Istio + probes + despliegue declarativo, **IE12** métricas de
 Actuator, Prometheus/Grafana/Kiali y access logs de Envoy.
+
 
