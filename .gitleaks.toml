@@ -1,0 +1,19 @@
+﻿title = "EFT DOY0101 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders/docs (no secretos reales)"
+regexes = [
+  '''change-me''',
+  '''demo-secret-not-real''',
+  '''eftpass''',
+  '''REPLACE_ME''',
+  '''<tenant-id>''',
+  '''<api-client-id>''',
+]
+paths = [
+  '''docs/.*''',
+  '''deploy/.*\.example\.yaml''',
+]

@@ -1,0 +1,12 @@
+﻿# Requiere revision de al menos un code owner antes de merge.
+# Ajustar el/los owners al equipo real cuando se configure el repo en GitHub.
+* @Micr0owave
+
+# Areas sensibles
+/.github/ @Micr0owave
+/deploy/ @Micr0owave
+/scripts/ @Micr0owave
+/docs/ @Micr0owave
+/eft-demo-*/ @Micr0owave
+/frontend-eft-demo/ @Micr0owave
+
