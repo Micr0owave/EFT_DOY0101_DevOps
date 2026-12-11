@@ -86,32 +86,21 @@ bash scripts/smoke-test.sh
 
 | IE | Donde se ve |
 |---|---|
-| IE1-IE3 | `docs/branching.md`, ramas main/develop/feature/hotfix/release, PRs y tag |
+| IE1-IE3 | Ramas main/develop/feature/hotfix, PRs y tag v1.0.0 |
 | IE4 | `.github/workflows/ci.yml`, `cd.yml` |
-| IE5 | `CONTRIBUTING.md`, `docs/branching.md`, `docs/uso-ia.md` |
-| IE6 | `eft-demo-service/Dockerfile`, `eft-demo-frontend/Dockerfile`, `docs/containers.md` |
+| IE5 | `CONTRIBUTING.md` y convenciones de commits/PR |
+| IE6 | `eft-demo-service/Dockerfile`, `eft-demo-frontend/Dockerfile` |
 | IE7 | `eft-demo-service/src/test`, CI job `build-test` |
 | IE8 | Trivy/Gitleaks/Sonar, probes, resources, securityContext, NetworkPolicy |
 | IE9 | CD con gates (needs build+security), push a main |
 | IE10 | `deploy/k8s/`, HPA/PDB, overlays |
-| IE11 | `deploy/observability/`, CloudWatch, Prometheus/Grafana/Kiali |
+| IE11 | `deploy/observability/` y `deploy/aws/cloudwatch/` |
 | IE12 | `deploy/observability/grafana/`, `deploy/aws/cloudwatch/` |
-| IE13 | `.github/CODEOWNERS`, PR template, rulesets/branch protection, `scripts/audit.sh` |
+| IE13 | `.github/CODEOWNERS`, PR template, rulesets y `scripts/audit.sh` |
 
 Detalle completo: `docs/pauta.md`.
-
-## Documentacion
-
-- `docs/branching.md` - estrategia de ramas y trazabilidad
-- `docs/ci-cd.md` - pipelines y gates
-- `docs/containers.md` - Dockerfiles y buenas practicas
-- `docs/security.md` - SAST/SCA/secrets/gates
-- `docs/kubernetes.md` - manifiestos y despliegue
-- `docs/istio.md` - malla, trafico y seguridad
-- `docs/observability.md` - metricas, logs, alertas
-- `docs/presentation/guion.md` - guion de presentacion
-- `docs/presentation/preguntas.md` - preguntas y respuestas
 
 ## Nota sobre evidencias
 
 El Learner Lab de AWS no siempre está disponible. Dejé los manifiestos de CloudWatch/EKS listos en el repo; cuando no hubo sesión AWS activa no inventé capturas y lo marqué como pendiente de ejecución. Como antecedente real de observabilidad en EKS/CloudWatch (misma asignatura) está la EP3: https://github.com/Micr0owave/EP3_DOY0101_Observabilidad.
+
