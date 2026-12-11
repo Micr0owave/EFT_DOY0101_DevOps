@@ -1,0 +1,121 @@
+﻿name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_OWNER: micr0owave
+  NAMESPACE: eft-demo
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: eft-demo-service
+            context: ./eft-demo-service
+            dockerfile: ./eft-demo-service/Dockerfile
+          - name: eft-demo-frontend
+            context: ./eft-demo-frontend
+            dockerfile: ./eft-demo-frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/${{ matrix.name }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long,prefix=sha-
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          build-args: |
+            BUILD_REVISION=${{ github.sha }}
+            BUILD_VERSION=${{ github.sha }}
+
+  deploy-kind:
+    name: deploy-kind
+    runs-on: ubuntu-latest
+    needs: publish
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: eft-demo
+          wait: 120s
+      - name: Install Istio (demo + addons)
+        run: |
+          curl -L https://istio.io/downloadIstio | ISTIO_VERSION=1.23.2 sh -
+          export PATH="$PWD/istio-1.23.2/bin:$PATH"
+          istioctl install --set profile=demo -y
+          kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.23/samples/addons/prometheus.yaml
+          kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.23/samples/addons/grafana.yaml
+          kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.23/samples/addons/kiali.yaml
+          kubectl -n istio-system rollout status deploy/istiod --timeout=300s
+          echo "$PWD/istio-1.23.2/bin" >> "$GITHUB_PATH"
+      - name: Pull images and load into kind
+        run: |
+          for svc in eft-demo-service eft-demo-frontend; do
+            img="ghcr.io/${IMAGE_OWNER}/${svc}:sha-${GITHUB_SHA}"
+            docker pull "$img"
+            kind load docker-image "$img" --name eft-demo
+          done
+      - name: Apply manifests
+        run: |
+          kubectl apply -k deploy/k8s/overlays/kind
+          kubectl -n ${NAMESPACE} set image deployment/eft-demo-service service=ghcr.io/${IMAGE_OWNER}/eft-demo-service:sha-${GITHUB_SHA} --record=false || true
+          kubectl -n ${NAMESPACE} set image deployment/eft-demo-frontend frontend=ghcr.io/${IMAGE_OWNER}/eft-demo-frontend:sha-${GITHUB_SHA} --record=false || true
+          kubectl apply -k deploy/istio/
+      - name: Wait for rollouts
+        run: |
+          kubectl -n ${NAMESPACE} rollout status deploy/eft-demo-service --timeout=300s
+          kubectl -n ${NAMESPACE} rollout status deploy/eft-demo-frontend --timeout=300s
+      - name: Smoke test
+        run: |
+          chmod +x scripts/smoke-test.sh
+          NAMESPACE=${NAMESPACE} ./scripts/smoke-test.sh
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          mkdir -p /tmp/cluster-logs
+          kubectl get all -A > /tmp/cluster-logs/get-all.txt || true
+          kubectl -n ${NAMESPACE} describe pods > /tmp/cluster-logs/describe-pods.txt || true
+          kubectl -n ${NAMESPACE} logs --all-containers --tail=200 -l app=eft-demo-service > /tmp/cluster-logs/service.log || true
+          istioctl analyze -n ${NAMESPACE} > /tmp/cluster-logs/istio-analyze.txt || true
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kind-cluster-logs
+          if-no-files-found: warn
+          retention-days: 14
+          path: /tmp/cluster-logs

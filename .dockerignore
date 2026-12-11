@@ -1,0 +1,18 @@
+﻿# Root dockerignore (context hygiene). Each service has its own .dockerignore.
+.git
+.github
+docs
+deploy
+infra
+scripts
+**/target
+**/node_modules
+**/dist
+**/.angular
+**/.idea
+**/.vscode
+**/*.log
+**/*.pem
+**/*.jks
+**/*.p12
+**/.env
