@@ -145,3 +145,4 @@ El CI actual construye imágenes `local/<servicio>:<sha>` sin publicarlas (`push
 - Los secretos no se versionan; se inyectan por GitHub Secrets o Kubernetes Secrets.
 - Una rama se elimina después del merge; el historial queda en el PR.
 
+
