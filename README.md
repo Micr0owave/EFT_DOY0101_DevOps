@@ -1,102 +1,116 @@
-# Pedidos360
+﻿# EFT DOY0101 - Ingenieria DevOps
 
-Pedidos360 es un sistema de gestión de pedidos construido con una arquitectura de microservicios. El frontend está hecho en Angular 18 y se comunica con los servicios a través de un BFF en Spring Boot. Para mensajería usa RabbitMQ en comandos asíncronos y Kafka para eventos de dominio, auditoría y reportería.
+[![CI](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/ci.yml/badge.svg)](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/ci.yml)
+[![CD](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/cd.yml/badge.svg)](https://github.com/Micr0owave/EFT_DOY0101_DevOps/actions/workflows/cd.yml)
 
-## Qué incluye
+Repositorio de la Evaluacion Final Transversal (DOY0101). Contiene una app demo minima (microservicio Spring Boot + frontend nginx) y toda la evidencia de automatizacion DevOps solicitada en la pauta: control de versiones, CI/CD, contenedores, analisis de seguridad, despliegue en Kubernetes con Istio y observabilidad con CloudWatch.
 
-- Frontend Angular 18 con autenticación MSAL y una vista de diagnóstico en `/diagnostico` para revisar el token y probar la conectividad de los servicios.
-- BFF en Spring Boot que centraliza las rutas `/api/**` y aplica seguridad.
-- Microservicios de catálogo, pedidos, notificaciones, auditoría, reportería, administración RabbitMQ y administración Kafka.
-- Infraestructura local con Docker Compose para RabbitMQ, Kafka + Zookeeper y Kafka UI.
+> Nota: `eft-demo-service` y `eft-demo-frontend` son artefactos tecnicos minimos para ejecutar el pipeline y el despliegue. No corresponden a proyectos de otras asignaturas.
 
-## Servicios y puertos
+## Arquitectura
 
-| Componente | Puerto | Rol |
-|---|---:|---|
-| frontend-pedidos360 | 4200 | Interfaz web |
-| ms-pedidos360-bff | 8080 | API Gateway/BFF |
-| ms-pedidos360-orders | 8081 | Pedidos y publicación de eventos |
-| ms-pedidos360-catalog | 8082 | Catálogo y stock |
-| ms-pedidos360-notify | 8083 | Notificaciones por RabbitMQ |
-| ms-pedidos360-audit | 8084 | Auditoría desde Kafka |
-| ms-pedidos360-report | 8085 | KPIs desde Kafka |
-| ms-pedidos360-mqadmin | 8086 | Administración RabbitMQ |
-| ms-pedidos360-kafkaadmin | 8087 | Administración Kafka |
-
-## Levantar el proyecto en local
-
-1. Levantar infraestructura:
-
-```bash
-docker compose -f infra/mq/compose.yml up -d
-docker compose -f infra/kafka/compose.yml up -d
+```mermaid
+flowchart LR
+  U[Usuario] --> IG[Istio Ingress Gateway]
+  IG --> FE[eft-demo-frontend (nginx)]
+  IG -->|/api| SVC[eft-demo-service (Spring Boot)]
+  SVC --> ACT[Actuator health/info]
+  subgraph Observabilidad
+    P[Prometheus] --> G[Grafana]
+    K[Kiali]
+    CW[CloudWatch Container Insights]
+  end
+  IG -. metricas/logs .-> P
+  IG -. metricas/logs .-> CW
 ```
 
-2. Levantar los microservicios con Maven. En Windows se puede usar el script:
+## Stack
 
-```powershell
-.\scripts\levantar-local.ps1
-```
+| Capa | Tecnologia |
+|---|---|
+| App demo | Java 21, Spring Boot 3.3.4, Nginx |
+| Contenedores | Docker multi-stage, usuario no root, healthcheck |
+| CI/CD | GitHub Actions (build, tests, JaCoCo, Trivy, Gitleaks, Sonar opcional, build/push GHCR) |
+| Orquestacion | Kubernetes (Kustomize base/overlays kind/eks) |
+| Service mesh | Istio (Gateway, VirtualService, DestinationRule, mTLS STRICT, retries/timeout) |
+| Observabilidad | Prometheus, Grafana, Kiali, CloudWatch (dashboards/alarms) |
 
-El perfil `local` desactiva la validación JWT para facilitar pruebas locales. Para un entorno con autenticación real se usa la configuración por defecto.
-
-3. Levantar el frontend:
-
-```bash
-cd frontend-pedidos360
-npm ci
-npm start
-```
-
-## RabbitMQ (EP3)
-
-RabbitMQ se usa para comandos y procesamiento asíncrono. El servicio `ms-pedidos360-notify` consume mensajes con ACK manual y maneja reintentos/DLQ. El servicio `ms-pedidos360-mqadmin` expone operaciones REST para administrar colas, exchanges y bindings.
-
-Más detalle en [docs/EP3-rabbitmq.md](docs/EP3-rabbitmq.md).
-
-## Kafka (EP5)
-
-Kafka se usa para eventos de dominio y flujos de analítica/auditoría. La implementación incluye:
-
-- Tópicos `orders.events`, `audit.timeline` y sus DLT (`*.DLT`).
-- Productores y consumidores con DTO tipados.
-- Manejo de errores con reintentos y publicación a DLT.
-- Consumer groups `p360-audit` y `p360-report`.
-- Microservicio `ms-pedidos360-kafkaadmin` para crear, listar, inspeccionar, modificar y eliminar tópicos/configuraciones, además de consultar consumer groups.
-- Rutas expuestas por BFF bajo `/api/kafka/**` para administración.
-
-Documentación de apoyo:
-
-- [docs/EP5-kafka-checklist.md](docs/EP5-kafka-checklist.md)
-- [docs/EP5-evidencia-runtime.md](docs/EP5-evidencia-runtime.md)
-
-## Pruebas rápidas
-
-Con los servicios levantados, se puede probar el flujo base:
-
-```powershell
-.\scripts\prueba_flujo.ps1
-```
-
-También existe la versión bash:
-
-```bash
-bash scripts/prueba-flujo.sh
-```
-
-Para Kafka, la evidencia de runtime y los comandos usados están en [docs/EP5-evidencia-runtime.md](docs/EP5-evidencia-runtime.md).
-
-## Estructura relevante
+## Estructura
 
 ```text
-frontend-pedidos360/          Frontend Angular
-infra/mq/                     Docker Compose RabbitMQ
-infra/kafka/                  Docker Compose Kafka + Zookeeper + Kafka UI
-ms-pedidos360-bff/            BFF y enrutamiento
-ms-pedidos360-orders/         Pedidos y productor Kafka
-ms-pedidos360-audit/          Consumidor Kafka de auditoría
-ms-pedidos360-report/         Consumidor Kafka de reportería
-ms-pedidos360-kafkaadmin/     Administración de Kafka
-ms-pedidos360-mqadmin/        Administración de RabbitMQ
-docs/                         Documentación y evidencias
+.github/workflows/      CI/CD (ci.yml, cd.yml, security-audit.yml)
+deploy/k8s/             Manifiestos Kubernetes (base + overlays kind/eks)
+deploy/istio/           Gateway, VirtualService, DestinationRule, seguridad, telemetria
+deploy/observability/   Dashboards Grafana/Kiali/Prometheus
+deploy/aws/             CloudWatch + eksctl cluster
+docs/                   Documentacion tecnica y presentacion
+scripts/                Build, deploy, smoke test, auditoria
+eft-demo-service/       Microservicio demo (Spring Boot)
+eft-demo-frontend/      Frontend demo (nginx estatico)
 ```
+
+## Inicio rapido local
+
+```bash
+# Tests del servicio
+cd eft-demo-service
+mvn -B -ntp test
+
+# Build imagenes
+cd ..
+docker build -t eft/eft-demo-service:local -f eft-demo-service/Dockerfile eft-demo-service
+docker build -t eft/eft-demo-frontend:local -f eft-demo-frontend/Dockerfile eft-demo-frontend
+```
+
+## Despliegue en kind (demo)
+
+```bash
+bash scripts/deploy-kind.sh
+# o manual:
+kind create cluster --name eft-demo
+istioctl install --set profile=demo -y
+kubectl apply -k deploy/k8s/overlays/kind
+kubectl apply -k deploy/istio/
+bash scripts/smoke-test.sh
+```
+
+## CI/CD (resumen)
+
+- **CI** (`push` a develop/feature/hotfix, `pull_request` a main/develop): compila y ejecuta tests JUnit + JaCoCo, escanea secretos (Gitleaks) y vulnerabilidades (Trivy fs/config), valida manifiestos Kubernetes (kubeconform) y construye imagenes Docker.
+- **CD** (`push` a main, manual): publica imagenes en GHCR con tag `sha` y `latest`, despliega en kind con Istio (entorno `production` con aprobacion), ejecuta smoke test y sube logs.
+- SonarQube se ejecuta solo si `SONAR_TOKEN` esta configurado.
+
+## Mapeo pauta (resumen)
+
+| IE | Evidencia |
+|---|---|
+| IE1-IE3 | `docs/branching.md`, ramas main/develop/feature/hotfix/release, PRs y tags |
+| IE4 | `.github/workflows/ci.yml`, `cd.yml` |
+| IE5 | `CONTRIBUTING.md`, `docs/branching.md`, `docs/uso-ia.md` |
+| IE6 | `eft-demo-service/Dockerfile`, `eft-demo-frontend/Dockerfile`, `docs/containers.md` |
+| IE7 | `eft-demo-service/src/test`, CI job `build-test` |
+| IE8 | Trivy/Gitleaks/Sonar, probes, resources, securityContext, NetworkPolicy |
+| IE9 | CD con gates (needs build+security), push a main |
+| IE10 | `deploy/k8s/`, HPA/PDB, overlays |
+| IE11 | `deploy/observability/`, CloudWatch, Prometheus/Grafana/Kiali |
+| IE12 | `deploy/observability/grafana/`, `deploy/aws/cloudwatch/` |
+| IE13 | `.github/CODEOWNERS`, PR template, rulesets/branch protection, `scripts/audit.sh` |
+
+Detalles: `docs/pauta.md`.
+
+## Documentacion
+
+- `docs/branching.md` - estrategia de ramas y trazabilidad
+- `docs/ci-cd.md` - pipelines y gates
+- `docs/containers.md` - Dockerfiles y buenas practicas
+- `docs/security.md` - SAST/SCA/secrets/gates
+- `docs/kubernetes.md` - manifiestos y despliegue
+- `docs/istio.md` - malla, trafico y seguridad
+- `docs/observability.md` - metricas, logs, alertas
+- `docs/presentation/guion.md` - guion de presentacion
+- `docs/presentation/preguntas.md` - preguntas y respuestas
+
+## Nota sobre evidencias
+
+El entorno AWS Academy Learner Lab puede no estar disponible en todo momento. Los manifiestos de CloudWatch/EKS quedan versionados y listos para ejecutar; cuando no hay sesion AWS activa se documenta como "pendiente de ejecucion" sin inventar capturas. La EP3 (`https://github.com/Micr0owave/EP3_DOY0101_Observabilidad`) se referencia como antecedente real de observabilidad en EKS/CloudWatch.
+

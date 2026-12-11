@@ -1,0 +1,114 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [develop, 'feature/**', 'hotfix/**']
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '21'
+  MAVEN_ARGS: -B -ntp
+
+jobs:
+  build-test:
+    name: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Unit tests + JaCoCo
+        working-directory: eft-demo-service
+        run: mvn $MAVEN_ARGS org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-jacoco-reports
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            **/target/surefire-reports/**
+            **/target/site/jacoco/**
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (Gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.21.2 detect \
+            --source=/repo --config=/repo/.gitleaks.toml --no-git --redact --exit-code 1
+      - name: Trivy filesystem scan (CRITICAL gate)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+          skip-dirs: node_modules,dist,target
+      - name: Trivy config scan (non-blocking)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+          format: table
+          skip-dirs: node_modules,dist,target
+      - name: Validate Kubernetes manifests (kubeconform)
+        run: |
+          if [ ! -d deploy/k8s ]; then echo "No deploy/k8s; skip"; exit 0; fi
+          curl -sSLo /tmp/kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp
+          find deploy/k8s -type f \( -name '*.yaml' -o -name '*.yml' \) ! -name 'secret.yaml' ! -name '*.secret.yaml' -print0 \
+            | xargs -0 -r /tmp/kubeconform -strict -ignore-missing-schemas -summary
+
+  docker-build:
+    name: docker-build
+    runs-on: ubuntu-latest
+    needs: [build-test, security]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: eft-demo-service
+            context: ./eft-demo-service
+            dockerfile: ./eft-demo-service/Dockerfile
+          - name: eft-demo-frontend
+            context: ./eft-demo-frontend
+            dockerfile: ./eft-demo-frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: false
+          tags: local/${{ matrix.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          build-args: |
+            BUILD_REVISION=${{ github.sha }}
+            BUILD_VERSION=${{ github.sha }}

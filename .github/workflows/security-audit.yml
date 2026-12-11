@@ -1,0 +1,77 @@
+﻿name: Security Audit
+
+on:
+  schedule:
+    - cron: '30 9 * * 1' # Mondays 09:30 UTC
+  workflow_dispatch:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  dependency-review:
+    name: dependency-review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: critical
+
+  secrets-and-vulns:
+    name: secrets-and-vulns
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.21.2 detect \
+            --source=/repo --config=/repo/.gitleaks.toml --no-git --redact --exit-code 1
+
+      - name: Trivy FS (CRITICAL gate)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: sarif
+          output: trivy-fs.sarif
+          skip-dirs: node_modules,dist,target
+
+      - name: Upload Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+
+  snyk:
+    name: snyk (optional)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Snyk scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "${SNYK_TOKEN}" ]; then
+            echo "SNYK_TOKEN not configured; skipping Snyk scan."
+            exit 0
+          fi
+          docker run --rm -e SNYK_TOKEN -v "$PWD:/project" -w /project snyk/snyk-cli:maven-3.9-eclipse-temurin-21 \
+            snyk test --all-projects --severity-threshold=critical --exclude=frontend-eft-demo || exit 1
+

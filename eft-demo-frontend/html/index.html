@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><title>EFT Demo</title>
+  <style>body{font-family:sans-serif;max-width:800px;margin:2rem auto;padding:1rem}code{background:#f4f4f4;padding:.2rem.4rem}</style>
+</head>
+<body>
+  <h1>EFT DOY0101 DevOps - Demo Frontend</h1>
+  <p>Pipeline CI/CD + Kubernetes + Istio + CloudWatch</p>
+  <button id="btn">Probar API</button>
+  <pre id="out"></pre>
+  <script>
+    document.getElementById('btn').onclick = async () => {
+      const out = document.getElementById('out');
+      out.textContent = 'Cargando...';
+      try {
+        const r = await fetch('/api/ping');
+        out.textContent = 'Ping: ' + await r.text();
+        const r2 = await fetch('/api/info');
+        out.textContent += '\nInfo: ' + await r2.text();
+      } catch(e) { out.textContent = 'Error: ' + e; }
+    };
+  </script>
+</body>
+</html>

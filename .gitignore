@@ -21,3 +21,13 @@ run-error.log
 .vscode/
 .DS_Store
 Thumbs.db
+
+# EFT DevOps: secretos y artefactos locales
+deploy/**/secret.yaml
+deploy/**/*.secret.yaml
+deploy/**/kubeconfig
+deploy/**/aws-credentials
+*.jks
+*.p12
+coverage/
+docs/evidence/tmp/

@@ -1,0 +1,28 @@
+﻿# Clúster del caso en AWS Academy. Los roles ya existen en el laboratorio:
+# no se crean roles IAM. Sustituye 000000000000 por el account id del lab
+# (o usa `eksctl create cluster -f deploy/aws/eksctl-cluster.yaml` tras el sed).
+#   sed -i 's/000000000000/<ACCOUNT_ID>/' deploy/aws/eksctl-cluster.yaml
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: eft-eft-demo
+  region: us-east-1
+  version: "1.37"
+iam:
+  withOIDC: true
+  serviceRoleARN: arn:aws:iam::000000000000:role/LabEksClusterRole
+managedNodeGroups:
+  - name: ng-eft-demo
+    instanceType: t3.large
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 4
+    volumeSize: 30
+    iam:
+      instanceRoleARN: arn:aws:iam::000000000000:role/LabEksNodeRole
+    labels:
+      role: worker
+      app.kubernetes.io/part-of: eft-demo
+    tags:
+      proyecto: eft-demo
+
