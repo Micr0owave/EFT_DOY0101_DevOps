@@ -1,4 +1,4 @@
-# Build
+﻿# Build
 target/
 node_modules/
 dist/
@@ -30,4 +30,4 @@ deploy/**/aws-credentials
 *.jks
 *.p12
 coverage/
-docs/evidence/tmp/
+
