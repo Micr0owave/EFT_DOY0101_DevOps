@@ -1,42 +1,23 @@
-# Declaración de uso de IA
+﻿# Declaración de uso de IA
 
-## Declaración
+Usé IA (ChatGPT/Codex) como apoyo para trabajar más ordenado en la entrega, pero no para inventar resultados ni para reemplazar lo que tenía que entender.
 
-Se usó IA generativa como **apoyo** para scaffolding, redacción, revisión y propuestas de pruebas. No se usó para inventar resultados, capturas, métricas ni autoría. Las decisiones técnicas, la ejecución de comandos, la validación de evidencias y la defensa oral son responsabilidad del autor del EFT.
+## Para qué la usé
 
-## Para qué se usó
+- **Guiarme:** para revisar la pauta y no dejar fuera indicadores (Git Flow, CI/CD, Docker, seguridad, Kubernetes, Istio, observabilidad).
+- **Ordenarme:** para armar una lista de tareas y estructura de carpetas (`deploy/`, `docs/`, `scripts/`, `.github/`).
+- **Entender mejor:** para aclarar dudas puntuales de comandos/configuración (por ejemplo kustomize, Istio, GitHub Actions) y después probarlos.
+- **Redactar mejor:** para mejorar la redacción de README, guion y documentación técnica, y luego ajustar el texto a lo que realmente hice.
 
-| Área | Uso | Control humano |
-|---|---|---|
-| Scaffolding | Propuestas de estructura de workflows, Dockerfiles, manifiestos y documentos | Revisión archivo por archivo; se descartó lo que no aplicaba |
-| Redacción | Borradores de README, guion, preguntas y documentación técnica | Corrección de afirmaciones, enlaces y estado real |
-| Revisión | Detección de inconsistencias, enlaces rotos y brechas de evidencia | Validación con el repositorio y ejecución de comandos |
-| Pruebas | Ideas de casos y comandos de verificación | Ejecución y resultado verificados por el autor |
-| Seguridad | Recordatorios de secretos, permisos y non-root | Revisión de Dockerfiles, manifiestos y `.gitignore` |
+## Qué no hice con IA
 
-## Para qué no se usó
+- No inventé capturas, métricas, logs ni resultados.
+- No usé IA para escribir reflexiones personales.
+- No dejé respuestas "copiadas" sin revisarlas: los comandos y archivos los revisé y probé en mi entorno cuando fue posible.
 
-- No se generaron capturas, logs, métricas ni resultados de pipelines.
-- No se redactaron reflexiones personales ni opiniones atribuidas al autor.
-- No se delegó la decisión de arquitectura, la elección de herramientas ni la priorización de la pauta.
-- No se usó para responder la presentación en vivo.
+## Cómo lo validé
 
-## Validación
+- Comparando cada sección de la pauta con archivos reales del repo.
+- Ejecutando pruebas/builds/local (`mvn test`, `docker build`, `kubectl kustomize`) y dejando constancia de lo que sí salió y lo que quedó pendiente (por ejemplo evidencia AWS por sesión del Learner Lab).
 
-Cada afirmación técnica de la documentación debe poder contrastarse con:
-
-1. Un archivo del repositorio (ruta y línea).
-2. Un comando ejecutado y su salida.
-3. Un artefacto de CI o una captura real indexada en `docs/evidence/README.md`.
-
-Si no hay evidencia, el texto lo dice: "definido", "pendiente" o "no ejecutado". Esa distinción es parte de la honestidad del trabajo.
-
-## Limitaciones
-
-- La IA puede producir enlaces, nombres de archivo o resultados plausibles pero falsos; por eso se revisó cada ruta.
-- La documentación puede quedar desactualizada si el código cambia después; el autor debe actualizarla en el mismo PR.
-- La IA no reemplaza la comprensión: en la defensa se debe explicar por qué se eligió Git Flow, cómo se ejecutan los tests, qué bloquea el pipeline y qué no está implementado.
-
-## Autoría
-
-El repositorio y sus evidencias se atribuyen al autor del EFT. La IA es una herramienta de apoyo declarada; no se presenta como coautora ni se usa para ocultar trabajo no realizado.
+En resumen: la IA me sirvió para guiarme y ordenar el trabajo; las decisiones y la validación final las hice yo.

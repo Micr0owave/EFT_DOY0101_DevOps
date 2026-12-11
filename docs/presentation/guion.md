@@ -140,3 +140,4 @@ kubectl get virtualservice -A
 4. No memorizar el guion palabra por palabra; memorizar la secuencia y las tres cifras clave (9 imágenes, 3 gates, 7 bloques).
 
 
+
